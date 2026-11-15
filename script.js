@@ -288,9 +288,29 @@ try {
 function showHistory() {
   historyList.replaceChildren();
 
-  historyEmpty.hidden = savedHistory.length > 0;
+  const filteredHistory = savedHistory.filter(function(record) {
+    return currentHistoryFilter === "all" ||
+          record.status === currentHistoryFilter;
+  });
+
+    historyCount.textContent =
+    "표시되는 기록: " + filteredHistory.length + "건";
+
+  historyEmpty.hidden = filteredHistory.length > 0;
+
+  if (filteredHistory.length === 0) {
+    historyEmpty.textContent = savedHistory.length === 0
+      ? "아직 저장된 기록이 없습니다."
+      : "선택한 상태의 기록이 없습니다. 전체를 선택해 보세요.";
+  }
 
   savedHistory.forEach(function(record, index) {
+
+  if (currentHistoryFilter !== "all" &&
+    record.status !== currentHistoryFilter) {
+    return;
+  }
+
     const li = document.createElement("li");
     const title = document.createElement("strong");
     const detail = document.createElement("p");
@@ -397,13 +417,12 @@ restartButton.addEventListener("click", function() {
   isSubmitting = false;
 });
 
-viewHistoryButton.addEventListener("click", function() {
-  document.querySelector("#tab-feedback").click();
-  document.querySelector("#features").scrollIntoView({
-    behavior: "smooth"
-  });
-});
+  viewHistoryButton.addEventListener("click", function() {
+    document.querySelector("#tab-feedback").click();
 
+    window.location.hash = "#features";
+    updateCurrentMenu();
+  });
 
 resultForm.addEventListener("submit", function(event) {
   event.preventDefault();
@@ -471,5 +490,74 @@ resultForm.addEventListener("submit", function(event) {
   }
 });
 
-showHistory();
+  const menuToggle = document.querySelector("#menuToggle");
+  const mainNav = document.querySelector("#mainNav");
+  const navLinks = mainNav.querySelectorAll("a");
 
+  function setMenuOpen(isOpen) {
+    mainNav.classList.toggle("is-open", isOpen);
+
+    menuToggle.setAttribute(
+      "aria-expanded",
+      String(isOpen)
+  );
+
+    menuToggle.textContent =
+      isOpen ? "메뉴 닫기" : "메뉴 열기";
+  }
+
+  menuToggle.addEventListener("click", function() {
+    setMenuOpen(!mainNav.classList.contains("is-open"));
+  });
+
+  function updateCurrentMenu() {
+    const currentHash = window.location.hash || "#about";
+
+  navLinks.forEach(function(link) {
+    const isCurrent = link.getAttribute("href") === currentHash;
+
+    if (isCurrent) {
+      link.setAttribute("aria-current", "location");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+}
+
+navLinks.forEach(function(link) {
+  link.addEventListener("click", function() {
+    setMenuOpen(false);
+    updateCurrentMenu();
+  });
+});
+
+window.addEventListener("hashchange", updateCurrentMenu);
+window.addEventListener("popstate", updateCurrentMenu);
+
+updateCurrentMenu();
+
+const historyFilterButtons =
+  document.querySelectorAll(".history-filter");
+
+const historyCount =
+  document.querySelector("#historyCount");
+
+let currentHistoryFilter = "all";
+
+historyFilterButtons.forEach(function(button) {
+  button.addEventListener("click", function() {
+
+    currentHistoryFilter = button.dataset.filter;
+
+    historyFilterButtons.forEach(function(item) {
+      const isActive = item === button;
+
+      item.classList.toggle("is-active", isActive);
+      item.setAttribute("aria-pressed", String(isActive));
+    });
+
+    showHistory();
+  });
+});
+
+showHistory();

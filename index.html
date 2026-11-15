@@ -20,12 +20,21 @@
     <h1>Pc Help Guide</h1>
     <p>컴퓨터 문제를 쉽고 단계적으로 해결할 수 있도록 도와주는 서비스</p>
 
-    <nav aria-label="주요메뉴">
-      <a href="#about">서비스 소개</a>
-      <a href="#features">주요 기능</a>
-      <a href="#steps">이용 방법</a>
-      <a href="#subscribe">문제 입력</a>
-    </nav>
+<button id="menuToggle" class="menu-toggle"
+        type="button"
+        aria-controls="mainNav"
+        aria-expanded="false">
+        메뉴 열기
+</button>
+
+<nav id="mainNav" class="site-nav" aria-label="주요 메뉴">
+  <ul>
+    <li><a href="#about">서비스 소개</a></li>
+    <li><a href="#features">주요 기능</a></li>
+    <li><a href="#steps">이용 방법</a></li>
+    <li><a href="#subscribe">문제 해결</a></li>
+  </ul>
+</nav>
   </header>
   
   <main>
@@ -111,11 +120,33 @@
     hidden>
 
     <h3>문제 해결 기록</h3>
+
+    <div class="history-filters" aria-label="해결 상태 필터">
+
+      <button type="button" class="history-filter is-active"
+          data-filter="all" aria-pressed="true">
+        전체
+      </button>
+
+      <button type="button" class="history-filter"
+          data-filter="해결됨" aria-pressed="false">
+        해결됨
+      </button>
+
+      <button type="button" class="history-filter"
+          data-filter="미해결" aria-pressed="false">
+        미해결
+      </button>
+
+</div>
     
+    <p id="historyCount" aria-live="polite">
+      표시되는 기록: 0건
+    </p>
     <p id="historyEmpty">
-    아직 저장된 기록이 없습니다.
-    문제 해결 완료 후 결과를 저장해주세요.
-  </p>
+      아직 저장된 기록이 없습니다.
+      문제 해결 완료 후 결과를 저장해주세요.
+    </p>
 
   <ul id="historyList" class="history-list"></ul>
   </div>
