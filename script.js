@@ -561,3 +561,40 @@ historyFilterButtons.forEach(function(button) {
 });
 
 showHistory();
+
+
+  const helpAccordion = document.querySelector("#helpAccordion");
+  const accordionButtons =
+    helpAccordion.querySelectorAll(".accordion-trigger");
+
+  function setAccordionState(button, isOpen) {
+
+    const panelId = button.getAttribute("aria-controls");
+    const panel = document.getElementById(panelId);
+
+    button.setAttribute("aria-expanded", String(isOpen));
+    panel.hidden = !isOpen;
+
+    button.querySelector(".accordion-symbol").textContent =
+      isOpen ? "−" : "+";
+  }
+
+  helpAccordion.addEventListener("click", function(event) {
+
+    const clickedButton = event.target.closest(".accordion-trigger");
+
+    if (!clickedButton || !helpAccordion.contains(clickedButton)) {
+      return;
+    }
+
+    const willOpen =
+      clickedButton.getAttribute("aria-expanded") === "false";
+
+    accordionButtons.forEach(function(button) {
+      setAccordionState(
+        button,
+        button === clickedButton && willOpen
+      );
+    });
+
+  });
