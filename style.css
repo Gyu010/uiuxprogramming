@@ -858,3 +858,42 @@ button:active{
   body.dark .accordion-panel p {
     color: #ffffff;
   }
+
+
+  .draft-notice {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    margin: 16px 0;
+    border: 1px solid #aebdcc;
+    border-radius: 10px;
+    background-color: #e7f2fc;
+  }
+
+  .draft-notice[hidden],
+  .draft-notice button[hidden] {
+    display: none;
+  }
+
+  .draft-notice p {
+    margin: 0;
+    flex: 1 1 220px;
+  }
+
+  body.dark .draft-notice {
+    background-color: #333541;
+    border-color: #a9afbd;
+  }
+
+  body.dark .draft-notice p {
+    color: #ffffff;
+  }
+
+  @media (max-width: 768px) {
+    .draft-notice button {
+      width: 100%;
+    }
+  }

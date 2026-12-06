@@ -186,6 +186,7 @@ function showStep(nextStep) {
   });
 
   document.querySelector("#flow-" + nextStep + " h3").focus();
+  saveDraft();
 }
 
 startButton.addEventListener("click", function() {
@@ -419,8 +420,11 @@ restartButton.addEventListener("click", function() {
 
   viewHistoryButton.addEventListener("click", function() {
     document.querySelector("#tab-feedback").click();
-
     window.location.hash = "#features";
+    document.querySelector("#features").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
     updateCurrentMenu();
   });
 
@@ -478,6 +482,7 @@ resultForm.addEventListener("submit", function(event) {
     resultStatus.disabled = true;
     remainingProblem.disabled = true;
     saveResultButton.textContent = "저장 완료";
+    clearDraft();
 
   } catch (error) {
     saveResultMessage.textContent =
@@ -596,5 +601,239 @@ showHistory();
         button === clickedButton && willOpen
       );
     });
-
   });
+
+  const draftKey = "pcHelpGuideDraft_v1";
+  const draftNotice = document.querySelector("#draftNotice");
+  const draftStatus = document.querySelector("#draftStatus");
+  const draftDiscard = document.querySelector("#draftDiscard");
+
+  let restoringDraft = false;
+
+  function getDraftValues() {
+    return {
+      step: currentStep,
+      nickname: nicknameInput.value,
+      agreed: agreeCheck.checked,
+      problemType: document.querySelector("#problem-type").value,
+      problemText: problemInput.value,
+      status: resultStatus.value,
+      remainingProblem: remainingProblem.value,
+      reviewNickname: document.querySelector("#reviewNickname").textContent,
+      reviewType: document.querySelector("#reviewType").textContent,
+      reviewProblem: document.querySelector("#reviewProblem").textContent,
+      solution: document.querySelector("#solutionList li")?.textContent || "",
+      completeMessage: document.querySelector("#completeMessage").textContent
+    };
+  }
+
+  function hasDraftInput(draft) {
+    return Boolean(
+      draft.nickname.trim() ||
+      draft.agreed ||
+      draft.problemType ||
+      draft.problemText.trim() ||
+      draft.status ||
+      draft.remainingProblem.trim() ||
+      draft.step !== "start"
+    );
+  }
+
+  function showDraftNotice(message, showDiscard) {
+    draftNotice.hidden = false;
+    draftStatus.textContent = message;
+    draftDiscard.hidden = !showDiscard;
+  }
+
+  function saveDraft() {
+    if (restoringDraft || isSubmitting || saveResultButton.disabled) {
+      return;
+    }
+
+    const draft = getDraftValues();
+
+    if (!hasDraftInput(draft)) {
+      clearDraft();
+      return;
+    }
+
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify(draft));
+
+      showDraftNotice(
+        "작성 중인 내용이 임시 저장되었습니다.",
+        true
+      );
+
+    } catch (error) {
+      showDraftNotice(
+        "임시 저장에 실패했습니다. 새로고침하면 작성 내용이 사라질 수 있습니다.",
+        false
+      );
+    }
+  }
+
+  function clearDraft() {
+    try {
+      sessionStorage.removeItem(draftKey);
+    } catch (error) {
+    
+    }
+
+    draftStatus.textContent = "";
+    draftDiscard.hidden = true;
+    draftNotice.hidden = true;
+  }
+
+  function readDraft() {
+    try {
+      const draft = JSON.parse(
+        sessionStorage.getItem(draftKey) || "null"
+      );
+
+      if (!draft || typeof draft !== "object" || Array.isArray(draft)) {
+        return null;
+      }
+
+      if (
+        typeof draft.problemText !== "string" ||
+        typeof draft.nickname !== "string" ||
+        !stepNames.includes(draft.step)
+      ) {
+        return null;
+      }
+
+      return draft;
+
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function restoreDraft() {
+    const draft = readDraft();
+
+    if (!draft) return;
+
+    restoringDraft = true;
+
+    try {
+      nicknameInput.value = draft.nickname.slice(0, 10);
+      handleNicknameInput();
+
+      agreeCheck.checked = draft.agreed === true;
+      handleAgreeChange();
+
+      const problemType = document.querySelector("#problem-type");
+      const validTypes = [
+        "internet", "program", "performance", "hardware"
+      ];
+
+      problemType.value = validTypes.includes(draft.problemType)
+        ? draft.problemType : "";
+
+      problemInput.value = draft.problemText.slice(0, 180);
+
+      const validStatuses = ["해결됨", "미해결"];
+      resultStatus.value = validStatuses.includes(draft.status)
+        ? draft.status : "";
+
+      resultStatus.disabled = false;
+
+      const unresolved = resultStatus.value === "미해결";
+
+      remainingWrap.hidden = !unresolved;
+      remainingProblem.disabled = !unresolved;
+
+      remainingProblem.value = unresolved
+        ? String(draft.remainingProblem || "").slice(0, 200)
+        : "";
+
+      remainingCount.textContent =
+        remainingProblem.value.trim().length +
+        " / 200자 (최소 5자)";
+
+      document.querySelector("#reviewNickname").textContent =
+        String(draft.reviewNickname || "");
+
+      document.querySelector("#reviewType").textContent =
+        String(draft.reviewType || "");
+
+      document.querySelector("#reviewProblem").textContent =
+        String(draft.reviewProblem || "");
+
+      const solutionList = document.querySelector("#solutionList");
+      solutionList.replaceChildren();
+
+      if (draft.solution) {
+        const li = document.createElement("li");
+        li.textContent = String(draft.solution);
+        solutionList.appendChild(li);
+      }
+
+      document.querySelector("#completeMessage").textContent =
+        String(draft.completeMessage || "");
+
+      let step = draft.step;
+
+      if (!agreeCheck.checked && step !== "start") {
+        step = "start";
+      }
+
+      if (
+        (step === "review" || step === "complete") &&
+        (!problemType.value || !problemInput.value.trim())
+      ) {
+        step = "input";
+      }
+
+      showStep(step);
+
+      const stepLabel = {
+        start: "1단계 시작",
+        input: "2단계 문제 입력",
+        review: "3단계 내용 확인",
+        complete: "4단계 완료"
+      };
+
+      showDraftNotice(
+        "작성 내용을 복구했습니다. " +
+        stepLabel[step] +
+        "부터 이어서 진행하세요.",
+        true
+      );
+
+    } catch (error) {
+      clearDraft();
+
+    } finally {
+      restoringDraft = false;
+    }
+  }
+
+  [
+    nicknameInput,
+    agreeCheck,
+    document.querySelector("#problem-type"),
+    problemInput,
+    resultStatus,
+    remainingProblem
+  ].forEach(function(element) {
+    element.addEventListener("input", saveDraft);
+    element.addEventListener("change", saveDraft);
+  });
+
+  restartButton.addEventListener("click", clearDraft);
+
+  draftDiscard.addEventListener("click", function() {
+    if (isSubmitting) return;
+
+    restartButton.click();
+
+    showDraftNotice(
+      "처음부터 입력할 수 있습니다.",
+      false
+    );
+  });
+
+  restoreDraft();
