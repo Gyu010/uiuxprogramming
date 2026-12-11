@@ -253,6 +253,7 @@ restartButton.addEventListener("click", function() {
   submitCount = 0;
 
   showStep("start");
+  agreeCheck.focus();
 });
 
 
@@ -472,7 +473,9 @@ resultForm.addEventListener("submit", function(event) {
     localStorage.setItem(historyKey, JSON.stringify(newHistory));
 
     savedHistory = newHistory;
-    showHistory();
+    document.querySelector(
+      '.history-filter[data-filter="all"]'
+    ).click();
 
     saveResultMessage.textContent =
       status === "해결됨"
