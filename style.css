@@ -11,9 +11,7 @@ body{
 header,
 main,
 footer{
-  /* 좁은 화면에서는 사용 가능한 너비에 맞춰 줄어듬 */
   width: 100%;
-  /* 넓은 화면에서도 콘텐츠는 1100px보다 커지지 않습니다. */
   max-width: 1100px;
   margin: 0 auto;
   padding-left: 20px;
@@ -23,7 +21,7 @@ footer{
 img{
   display: block;
   width: 100%;
-  max-width: 700px;
+  max-width: 100%;
   height: auto;
   margin: 20px auto;
   border-radius: 12px;
@@ -233,7 +231,7 @@ button:active{
 
   body.dark p,
   body.dark nav a{
-    color: #d8b8e2;
+    color: #f2f4f8;
   }
 
   body.dark .features-list-card,
@@ -897,3 +895,150 @@ button:active{
       width: 100%;
     }
   }
+
+  header h1,
+  header > p {
+    text-align: center;
+  }
+
+  .site-nav {
+    justify-content: center;
+  }
+
+  header > p {
+    font-size: 20px;
+  }
+
+  .site-nav a {
+    font-size: 21px;
+  }
+
+  @media (max-width: 768px) {
+    header > p {
+      font-size: 16px;
+    }
+
+    .site-nav a {
+      font-size: 18px;
+    }
+  }
+
+/* 기말고사: 상단 헤더 배치 개선 */
+@media (min-width: 769px) {
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title menu"
+      "description menu";
+    align-items: center;
+    column-gap: 30px;
+    row-gap: 12px;
+    padding-top: 40px;
+    padding-bottom: 30px;
+  }
+
+  header h1 {
+    grid-area: title;
+    margin: 0;
+    text-align: left;
+    font-size: 50px;
+  }
+
+  header > p {
+    grid-area: description;
+    margin: 0;
+    text-align: left;
+    font-size: 19px;
+  }
+
+  header .site-nav {
+    grid-area: menu;
+    margin-top: 0;
+    padding-bottom: 0;
+  }
+
+  header .site-nav ul {
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  header .site-nav a {
+    display: block;
+    padding: 12px 14px;
+    font-size: 21px;
+    white-space: nowrap;
+  }
+
+  header .site-nav a[aria-current="location"] {
+    padding: 12px 14px;
+  }
+}
+
+/* 중간 크기 화면 */
+@media (min-width: 769px) and (max-width: 1050px) {
+  header {
+    grid-template-areas:
+      "title title"
+      "description description"
+      "menu menu";
+  }
+
+  header .site-nav ul {
+    justify-content: flex-start;
+  }
+}
+
+/* 모바일 화면 */
+@media (max-width: 768px) {
+  header h1,
+  header > p {
+    text-align: left;
+  }
+
+  header h1 {
+    font-size: 38px;
+  }
+
+  header > p {
+    font-size: 17px;
+  }
+
+  header .site-nav a {
+    font-size: 18px;
+    padding: 10px 12px;
+  }
+}
+
+header h1.brand-title {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  justify-self: start;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1.15;
+}
+
+.brand-pc {
+  color: #202b38;
+}
+
+.brand-name {
+  color: #2f76ad;
+}
+
+.brand-dot {
+  color: #168ad8;
+}
+
+body.dark .brand-pc {
+  color: #ffffff;
+}
+
+body.dark .brand-name {
+  color: #65b5f0;
+}
